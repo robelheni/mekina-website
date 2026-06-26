@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mekina — UK Driving Theory in Your Language</title>
+<meta name="description" content="Pass your UK driving theory test in Amharic or Tigrinya. Built by Oryxon." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="a11yLive" class="sr-only" aria-live="polite" role="status"></div>
+<div class="page-fade" id="pageFade"></div>
+
+<div class="ambient" aria-hidden="true">
+  <div class="blob blob-a" data-parallax="0.06"></div>
+  <div class="blob blob-b" data-parallax="-0.04"></div>
+</div>
+
+<nav class="full-nav">
+  <div class="wrap">
+    <div class="nav-inner" id="navInner">
+      <div class="wordmark"><span class="en">Mekina</span><span class="am amharic">መኪና</span></div>
+      <a class="nav-cta internal-nav" href="choices.html">
+        <span class="bi-label"><span class="am amharic">ይጀምሩ</span><span class="en">Get Started</span></span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="eyebrow"><span class="dot"></span> Built for the UK Ethiopian &amp; Eritrean community</div>
+  <h1>
+    <span class="amharic">
+      <span class="hero-word" style="animation-delay:120ms">የመንጃ</span>
+      <span class="hero-word" style="animation-delay:200ms">ፍቃድ</span>
+      <span class="hero-word" style="animation-delay:280ms">ፈተና</span>
+      <span class="hero-word gold" style="animation-delay:360ms">በቋንቋዎ</span>
+    </span><br/>
+    <span class="hero-word" style="animation-delay:460ms; font-size:0.45em; font-weight:700;">Your UK theory test,</span>
+    <span class="hero-word gold" style="animation-delay:540ms; font-size:0.45em; font-weight:700;">in your language.</span>
+  </h1>
+  <p class="hero-sub-am amharic">በአማርኛ ወይም ትግርኛ የተተረጎሙ የቲዎሪ ፈተና ጥያቄዎችን ይለማመዱ፣ እንግሊዝኛውም ከስር ይታያል።</p>
+  <p class="hero-sub-en">Practice real theory test questions with Amharic or Tigrinya on top, English right below — built so you never have to guess what a question is actually asking.</p>
+  <div class="hero-actions">
+    <a href="choices.html" class="btn-solid internal-nav">
+      <span class="bi-label"><span class="am amharic">ይጀምሩ</span><span class="en">Get Started</span></span>
+    </a>
+  </div>
+  <div class="scroll-cue"><span>Scroll</span><div class="scroll-line"></div></div>
+</header>
+
+<section class="why-section">
+  <div class="why-inner reveal">
+    <div class="why-text-am amharic">መኪና ለምን ተፈጠረ</div>
+    <p class="why-text-en">Thousands of people in the UK's Ethiopian and Eritrean community are working toward their driving theory test in a language that isn't their first. Mekina exists to close that gap — not by translating word for word, but by making the test genuinely make sense in the language you think in.</p>
+  </div>
+</section>
+
+<script>
+'use strict';
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) { entry.target.classList.add('is-visible'); revealObserver.unobserve(entry.target); }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+const navInner = document.getElementById('navInner');
+function updateNav() { navInner.classList.toggle('scrolled', window.scrollY > 12); }
+window.addEventListener('scroll', updateNav, { passive: true });
+updateNav();
+
+if (!prefersReducedMotion) {
+  const parallaxEls = Array.from(document.querySelectorAll('[data-parallax]'));
+  let ticking = false;
+  function updateParallax() {
+    const y = window.scrollY;
+    parallaxEls.forEach((el) => { el.style.transform = `translateY(${y * parseFloat(el.dataset.parallax)}px)`; });
+    ticking = false;
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) { requestAnimationFrame(updateParallax); ticking = true; }
+  }, { passive: true });
+}
+
+const pageFade = document.getElementById('pageFade');
+window.addEventListener('load', () => pageFade.classList.add('loaded'));
+document.querySelectorAll('.internal-nav').forEach((link) => {
+  link.addEventListener('click', (e) => {
+    const href = link.getAttribute('href');
+    e.preventDefault();
+    pageFade.classList.remove('loaded');
+    pageFade.classList.add('active');
+    setTimeout(() => { window.location.href = href; }, prefersReducedMotion ? 0 : 320);
+  });
+});
+</script>
+
+</body>
+</html>
