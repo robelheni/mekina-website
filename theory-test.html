@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Theory Test Trial — Mekina</title>
+<meta name="description" content="Try 5 real UK driving theory test questions in Amharic or Tigrinya." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="a11yLive" class="sr-only" aria-live="polite" role="status"></div>
+<div class="page-fade" id="pageFade"></div>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"/></symbol>
+  <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/><circle cx="12" cy="15.5" r="1.1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+</svg>
+
+<div class="ambient" aria-hidden="true"><div class="blob blob-a"></div><div class="blob blob-b"></div></div>
+
+<nav class="simple-nav">
+  <a class="back-link" href="choices.html" id="backLink">
+    <svg class="icon" style="width:14px;height:14px;" aria-hidden="true"><use href="#ic-arrow-left"/></svg>
+    <span class="bi-label"><span class="am amharic">ርዕሶች</span><span class="en">Topics</span></span>
+  </a>
+  <div class="wordmark small"><span class="en">Mekina</span><span class="am amharic">መኪና</span></div>
+</nav>
+
+<main class="trial-stage">
+  <div class="trial-card">
+    <div class="trial-progress">
+      <div class="trial-progress-row">
+        <span class="trial-progress-am amharic" id="progressAm"></span>
+        <span class="trial-progress-en" id="progressEn"></span>
+      </div>
+      <div class="trial-bar"><div class="trial-bar-fill" id="barFill"></div></div>
+    </div>
+    <div id="trialInner"></div>
+  </div>
+</main>
+
+<script>
+'use strict';
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const pageFade = document.getElementById('pageFade');
+window.addEventListener('load', () => pageFade.classList.add('loaded'));
+document.getElementById('backLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  pageFade.classList.remove('loaded');
+  pageFade.classList.add('active');
+  setTimeout(() => { window.location.href = 'choices.html'; }, prefersReducedMotion ? 0 : 320);
+});
+
+/* ============ TRIAL DATA — same 5 questions throughout. Adding a 6th,
+   7th, or 20th question later is a one-line change, nothing structural. */
+const trialQuestions = [
+  { am: 'በቀይ የመንገድ መብራት ላይ ምን ማድረግ አለቦት?', en: 'What should you do at a red traffic light?', options: [
+    { am: 'እስኪያረግድ ድረስ ቁሙ', en: 'Stop and wait until it turns green' },
+    { am: 'መንገዱ ንጹህ ከሆነ ፍጥነት ቀንሰው ይቀጥሉ', en: 'Slow down and go if the road is clear' },
+    { am: 'ጡሩንባ ይምቱ እና ይቀጥሉ', en: 'Sound your horn and continue' },
+    { am: 'የአደጋ መብራትዎን አብርተው ይቀጥሉ', en: 'Flash your hazard lights and continue' } ] },
+  { am: 'ለመኪኖች በነጠላ መንገድ ላይ ያለው ብሔራዊ የፍጥነት ገደብ ስንት ነው?', en: 'What is the national speed limit for cars on a single carriageway road?', options: [
+    { am: '50 ማይል', en: '50 mph' }, { am: '60 ማይል', en: '60 mph' }, { am: '70 ማይል', en: '70 mph' }, { am: '40 ማይል', en: '40 mph' } ] },
+  { am: 'በሚንቀሳቀስ መኪና ውስጥ የመቀመጫ ቀበቶ መልበስ ያለብዎት መቼ ነው?', en: 'When must you wear a seatbelt in a moving car?', options: [
+    { am: 'በሀይዌይ ላይ ብቻ', en: 'Only on motorways' }, { am: 'ካልተለዩ በስተቀር ሁልጊዜ', en: 'At all times, unless exempt' },
+    { am: 'እንደ ተሳፋሪ ብቻ', en: 'Only as a passenger' }, { am: 'ከ18 ዓመት በታች ብቻ', en: 'Only if under 18' } ] },
+  { am: 'ባለ ሶስት ማዕዘን የመንገድ ምልክት ብዙ ጊዜ የሚያመለክተው ምንድን ነው?', en: 'What does a triangular road sign usually mean?', options: [
+    { am: 'ማስጠንቀቂያ', en: 'A warning' }, { am: 'የግድ መከተል ያለበት መመሪያ', en: 'A mandatory instruction' },
+    { am: 'መረጃ ብቻ', en: 'Information only' }, { am: 'የፍጥነት ገደብ', en: 'A speed limit' } ] },
+  { am: 'በዜብራ መሻገሪያ ላይ የሚጠብቅ እግረኛ አለ። ምን ማድረግ አለቦት?', en: 'A pedestrian is waiting to cross at a zebra crossing. What should you do?', options: [
+    { am: 'ከእነሱ በፊት ለማለፍ ፍጥነት ይጨምሩ', en: 'Speed up to pass before them' }, { am: 'ፍጥነት ይቀንሱ እና ለማቆም ይዘጋጁ', en: 'Slow down and prepare to stop' },
+    { am: 'ጡሩንባ ይምቱ እና ይቀጥሉ', en: 'Sound your horn and continue' }, { am: 'የፊት መብራትዎን ያብሩ እና ይቀጥሉ', en: 'Flash your headlights and continue' } ] },
+];
+
+let trialIndex = 0;
+let trialAnswers = Array(trialQuestions.length).fill(null);
+let trialStage = 'questions'; // questions | gate
+
+const trialInner = document.getElementById('trialInner');
+const progressAm = document.getElementById('progressAm');
+const progressEn = document.getElementById('progressEn');
+const barFill = document.getElementById('barFill');
+const a11yLive = document.getElementById('a11yLive');
+
+function crossFadeRender(renderFn) {
+  if (prefersReducedMotion) { renderFn(); return; }
+  trialInner.classList.add('fading');
+  setTimeout(() => { renderFn(); trialInner.classList.remove('fading'); }, 160);
+}
+
+function renderTrial() {
+  if (trialStage === 'questions') {
+    const q = trialQuestions[trialIndex];
+    const isLast = trialIndex === trialQuestions.length - 1;
+    progressAm.textContent = `ጥያቄ ${trialIndex + 1} ከ ${trialQuestions.length}`;
+    progressEn.textContent = `Question ${trialIndex + 1} of ${trialQuestions.length}`;
+    barFill.style.width = `${((trialIndex + 1) / trialQuestions.length) * 100}%`;
+    a11yLive.textContent = `Question ${trialIndex + 1} of ${trialQuestions.length}`;
+
+    trialInner.innerHTML = `
+      <div class="trial-q-am amharic">${q.am}</div>
+      <div class="trial-q-en">${q.en}</div>
+      <div class="trial-options" id="trialOptions" role="radiogroup" aria-label="Answer options"></div>
+      <div class="trial-buttons">
+        <button class="trial-back-btn ${trialIndex === 0 ? 'hidden' : ''}" id="trialBackBtn">
+          <span class="bi-label row"><span class="am amharic">ተመለስ</span><span class="en">· Back</span></span>
+        </button>
+        <button class="trial-next-btn ${trialAnswers[trialIndex] === null ? 'disabled' : ''}" id="trialNextBtn">
+          <span class="bi-label"><span class="am amharic">${isLast ? 'ጨርስ' : 'ቀጥል'}</span><span class="en">${isLast ? 'Finish' : 'Next'}</span></span>
+        </button>
+      </div>`;
+
+    const optsWrap = document.getElementById('trialOptions');
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'trial-option';
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', String(trialAnswers[trialIndex] === i));
+      btn.setAttribute('aria-pressed', String(trialAnswers[trialIndex] === i));
+      btn.innerHTML = `
+        <span class="trial-radio">${trialAnswers[trialIndex] === i ? '<svg class="icon" aria-hidden="true"><use href="#ic-check"/></svg>' : ''}</span>
+        <span><span class="trial-opt-am amharic">${opt.am}</span><span class="trial-opt-en">${opt.en}</span></span>`;
+      btn.addEventListener('click', () => { trialAnswers[trialIndex] = i; renderTrial(); });
+      optsWrap.appendChild(btn);
+    });
+
+    document.getElementById('trialBackBtn').addEventListener('click', () => {
+      if (trialIndex > 0) { trialIndex--; crossFadeRender(renderTrial); }
+    });
+    document.getElementById('trialNextBtn').addEventListener('click', () => {
+      if (trialAnswers[trialIndex] === null) return;
+      if (isLast) { trialStage = 'gate'; crossFadeRender(renderTrial); }
+      else { trialIndex++; crossFadeRender(renderTrial); }
+    });
+  } else {
+    progressAm.textContent = 'ጨርሰዋል';
+    progressEn.textContent = "You're done";
+    barFill.style.width = '100%';
+    a11yLive.textContent = 'Trial complete. Sign up to continue.';
+    trialInner.innerHTML = `
+      <div class="gate">
+        <div class="gate-icon"><svg class="icon" aria-hidden="true"><use href="#ic-lock"/></svg></div>
+        <div class="gate-am amharic">ለመቀጠል ይመዝገቡ</div>
+        <div class="gate-en">Sign up to continue</div>
+        <button class="gate-signup" id="gateSignupBtn">
+          <span class="am amharic">ይመዝገቡ</span><span class="en">Sign Up</span>
+        </button>
+        <div class="gate-note" id="gateNote"></div>
+        <div><button class="gate-retry" id="gateRetryBtn">
+          <span class="bi-label row"><span class="am amharic">እንደገና ይሞክሩ</span><span class="en">· Try again</span></span>
+        </button></div>
+      </div>`;
+    document.getElementById('gateSignupBtn').addEventListener('click', () => {
+      document.getElementById('gateNote').textContent = "Thanks for your interest — sign-up is launching soon.";
+    });
+    document.getElementById('gateRetryBtn').addEventListener('click', () => {
+      trialIndex = 0;
+      trialAnswers = Array(trialQuestions.length).fill(null);
+      trialStage = 'questions';
+      crossFadeRender(renderTrial);
+    });
+  }
+}
+renderTrial();
+</script>
+
+</body>
+</html>

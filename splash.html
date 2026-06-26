@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mekina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="page-fade" id="pageFade"></div>
+
+<div class="ambient" aria-hidden="true">
+  <div class="blob blob-a"></div>
+  <div class="blob blob-b"></div>
+</div>
+
+<div class="splash-stage">
+  <div class="splash-title-block">
+    <div class="splash-letters" id="splashEn"></div>
+    <div class="splash-am-letters" id="splashAm"></div>
+    <div class="splash-dot"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function buildLetterReveal(containerId, text, baseDelay, stepMs) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  [...text].forEach((ch, i) => {
+    const span = document.createElement('span');
+    span.textContent = ch === ' ' ? '\u00A0' : ch;
+    span.style.animationDelay = (prefersReducedMotion ? 0 : baseDelay + i * stepMs) + 'ms';
+    el.appendChild(span);
+  });
+}
+buildLetterReveal('splashEn', 'Mekina', 80, 85);
+buildLetterReveal('splashAm', 'መኪና', 700, 85);
+
+const pageFade = document.getElementById('pageFade');
+window.addEventListener('load', () => pageFade.classList.add('loaded'));
+setTimeout(() => {
+  pageFade.classList.add('active');
+  setTimeout(() => { window.location.href = 'index.html'; }, prefersReducedMotion ? 0 : 360);
+}, prefersReducedMotion ? 400 : 2600);
+</script>
+
+</body>
+</html>
