@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
+<script src="lang.js"></script>
 </head>
 <body>
 
@@ -21,10 +22,8 @@
   <symbol id="ic-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
 </svg>
 
-<div class="ambient" aria-hidden="true"><div class="blob blob-a"></div><div class="blob blob-b"></div></div>
-
 <nav class="simple-nav">
-  <a class="back-link" href="choices.html" id="backLink">
+  <a class="back-link" href="practice.html" id="backLink">
     <svg class="icon" style="width:14px;height:14px;" aria-hidden="true"><use href="#ic-arrow-left"/></svg>
     <span class="bi-label"><span class="am amharic">ርዕሶች</span><span class="en">Topics</span></span>
   </a>
@@ -50,11 +49,12 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 
 const pageFade = document.getElementById('pageFade');
 window.addEventListener('load', () => pageFade.classList.add('loaded'));
+setTimeout(() => pageFade.classList.add('loaded'), 600);
 document.getElementById('backLink').addEventListener('click', (e) => {
   e.preventDefault();
   pageFade.classList.remove('loaded');
   pageFade.classList.add('active');
-  setTimeout(() => { window.location.href = 'choices.html'; }, prefersReducedMotion ? 0 : 320);
+  setTimeout(() => { window.location.href = 'practice.html'; }, prefersReducedMotion ? 0 : 320);
 });
 
 /* ============ TRIAL DATA — same 5 questions throughout. Adding a 6th,

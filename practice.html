@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Practice — Mekina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=2">
+<script src="lang.js"></script>
+<style>
+  .cat-list { display: flex; flex-direction: column; gap: 10px; }
+  .cat-card {
+    display: block; width: 100%; background: #fff; border: 2.5px solid var(--outline);
+    border-radius: var(--r-md); padding: 14px 16px; cursor: pointer; text-align: left;
+    opacity: 0; transform: translateY(12px); animation: fadeUp 400ms var(--ease) forwards;
+    box-shadow: 0 3px 0 var(--outline);
+    transition: transform var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+  }
+  .cat-card:hover { transform: translateY(1.5px); box-shadow: 0 1.5px 0 var(--outline); }
+  .cat-card:active { transform: translateY(3px); box-shadow: 0 0 0 var(--outline); }
+  .cat-card.all-cats { background: var(--theory-tint); border-color: var(--theory-deep); box-shadow: 0 3px 0 var(--theory-deep); }
+  .cat-card.all-cats:hover { box-shadow: 0 1.5px 0 var(--theory-deep); }
+  .cat-card.all-cats:active { box-shadow: 0 0 0 var(--theory-deep); }
+  .cat-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .cat-am { font-size: 14.5px; font-weight: 800; }
+  .cat-en { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .cat-count { font-size: 11.5px; color: var(--muted); font-weight: 700; white-space: nowrap; margin-left: 10px; }
+  .cat-bar { height: 7px; background: var(--surface); border: 1.5px solid var(--outline); border-radius: var(--r-pill); overflow: hidden; }
+  .cat-bar-fill { height: 100%; background: var(--green); border-radius: var(--r-pill); }
+  .cat-bar-fill.zero { background: var(--border); }
+</style>
+</head>
+<body>
+
+<div id="a11yLive" class="sr-only" aria-live="polite" role="status"></div>
+<div class="page-fade" id="pageFade"></div>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="ic-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+</svg>
+
+<nav class="simple-nav">
+  <a class="back-link internal-nav" href="dashboard.html">
+    <svg class="icon" style="width:14px;height:14px;" aria-hidden="true"><use href="#ic-arrow-left"/></svg>
+    <span class="bi-label"><span class="am amharic">ዳሽቦርድ</span><span class="en">Dashboard</span></span>
+  </a>
+  <div class="wordmark small"><span class="en">Mekina</span><span class="am amharic">መኪና</span></div>
+</nav>
+
+<main class="stage">
+  <div class="page-header">
+    <div class="page-header-am amharic" data-am="ለመለማመድ ምድብ ይምረጡ" data-ti="ምድብ ንምልምምድ ምረጽ" data-en="Choose a category">ለመለማመድ ምድብ ይምረጡ</div>
+  </div>
+
+  <div class="cat-list" id="catList"></div>
+</main>
+
+<script>
+'use strict';
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const pageFade = document.getElementById('pageFade');
+window.addEventListener('load', () => pageFade.classList.add('loaded'));
+setTimeout(() => pageFade.classList.add('loaded'), 600);
+function goTo(href) {
+  pageFade.classList.remove('loaded');
+  pageFade.classList.add('active');
+  setTimeout(() => { window.location.href = href; }, prefersReducedMotion ? 0 : 320);
+}
+document.querySelectorAll('.internal-nav').forEach((link) => {
+  link.addEventListener('click', (e) => { e.preventDefault(); goTo(link.getAttribute('href')); });
+});
+
+// The real 14 merged DVSA categories, with their actual question counts
+// from the February 2026 Cat B bank. "done" is sample progress data only —
+// no backend yet, so these numbers are illustrative, not real per-user data.
+const categories = [
+  { id: 'all', am: 'ሁሉም ምድቦች',                         ti: 'ኩሎም ምድባት',                    en: 'All categories',                      total: 758, done: 142, isAll: true, href: 'theory-test.html' },
+  {            am: 'ንቁነት',                              ti: 'ነቓሕነት',                        en: 'Alertness',                           total: 26,  done: 18,  href: 'practice-categories/alertness.html' },
+  {            am: 'አመለካከት',                            ti: 'መርገጺ',                         en: 'Attitude',                            total: 38,  done: 9,   href: 'theory-test.html' },
+  {            am: 'ደህንነት እና መኪናዎ',                    ti: 'ድሕነት መኪናኻ',                   en: 'Safety and your vehicle',             total: 82,  done: 40,  href: 'theory-test.html' },
+  {            am: 'የደህንነት ህዳግ',                        ti: 'ወሰን ድሕነት',                     en: 'Safety margins',                      total: 34,  done: 12,  href: 'theory-test.html' },
+  {            am: 'የአደጋ ግንዛቤ',                         ti: 'ፍልጠት ሓደጋ',                    en: 'Hazard awareness',                    total: 78,  done: 55,  href: 'theory-test.html' },
+  {            am: 'ተጋላጭ የመንገድ ተጠቃሚዎች',               ti: 'ድኹማት ተጠቀምቲ መንገዲ',            en: 'Vulnerable road users',               total: 71,  done: 30,  href: 'theory-test.html' },
+  {            am: 'ሌሎች የተሽከርካሪ ዓይነቶች',               ti: 'ካልኦት ዓይነት ተሽከርካሪ',            en: 'Other types of vehicle',              total: 22,  done: 7,   href: 'theory-test.html' },
+  {            am: 'የተሽከርካሪ አያያዝ',                     ti: 'ምምሕዳር ተሽከርካሪ',                en: 'Vehicle handling',                    total: 45,  done: 16,  href: 'theory-test.html' },
+  {            am: 'የሀይዌይ ህጎች',                         ti: 'ሕግታት ሃይዌ',                    en: 'Motorway rules',                      total: 57,  done: 22,  href: 'theory-test.html' },
+  {            am: 'የመንገድ ህጎች',                         ti: 'ሕግታት መንገዲ',                   en: 'Rules of the road',                   total: 67,  done: 19,  href: 'theory-test.html' },
+  {            am: 'የመንገድ እና የትራፊክ ምልክቶች',            ti: 'ምልክታት መንገዲ ትራፊክ',            en: 'Road and traffic signs',              total: 134, done: 61,  href: 'theory-test.html' },
+  {            am: 'አስፈላጊ ሰነዶች',                        ti: 'ኣድላዪ ሰነዳት',                   en: 'Essential documents',                 total: 27,  done: 4,   href: 'theory-test.html' },
+  {            am: 'ድንገተኛ አደጋዎች እና ድንገተኛ ሁኔታዎች',    ti: 'ሓደጋታት ቀዉስን ህጹጽ ኩነታትን',       en: 'Incidents, accidents and emergencies',total: 56,  done: 14,  href: 'theory-test.html' },
+  {            am: 'የተሽከርካሪ ጭነት',                       ti: 'ጽዕነት ተሽከርካሪ',                 en: 'Vehicle loading',                     total: 21,  done: 3,   href: 'theory-test.html' },
+];
+
+const list = document.getElementById('catList');
+categories.forEach((cat, i) => {
+  const pct = Math.round((cat.done / cat.total) * 100);
+  const card = document.createElement('button');
+  card.className = 'cat-card' + (cat.isAll ? ' all-cats' : '');
+  card.style.animationDelay = (Math.min(i, 8) * 45) + 'ms';
+  const catLang = getLang();
+  const mainText = catLang === 'en' ? cat.en : (catLang === 'ti' && cat.ti ? cat.ti : cat.am);
+  const isEthiopic = catLang !== 'en';
+  card.innerHTML = `
+    <div class="cat-row">
+      <div>
+        <div class="cat-am${isEthiopic ? ' amharic' : ''}" style="font-size:15px;font-weight:800;">${mainText}</div>
+        ${isEthiopic ? `<div class="cat-en">${cat.en}</div>` : ''}
+      </div>
+      <div class="cat-count">${cat.done}/${cat.total}</div>
+    </div>
+    <div class="cat-bar"><div class="cat-bar-fill ${pct === 0 ? 'zero' : ''}" style="width:${Math.max(pct, pct === 0 ? 0 : 4)}%;"></div></div>`;
+  card.addEventListener('click', () => goTo(cat.href));
+  list.appendChild(card);
+});
+</script>
+
+</body>
+</html>

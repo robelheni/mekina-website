@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 
@@ -16,15 +16,16 @@
 <div class="page-fade" id="pageFade"></div>
 
 <div class="ambient" aria-hidden="true">
-  <div class="blob blob-a" data-parallax="0.06"></div>
-  <div class="blob blob-b" data-parallax="-0.04"></div>
+  <div class="shape shape-a"></div>
+  <div class="shape shape-b"></div>
+  <div class="shape shape-c"></div>
 </div>
 
 <nav class="full-nav">
   <div class="wrap">
     <div class="nav-inner" id="navInner">
       <div class="wordmark"><span class="en">Mekina</span><span class="am amharic">መኪና</span></div>
-      <a class="nav-cta internal-nav" href="choices.html">
+      <a class="nav-cta" href="#language" onclick="document.getElementById('language').scrollIntoView({behavior:'smooth'}); return false;">
         <span class="bi-label"><span class="am amharic">ይጀምሩ</span><span class="en">Get Started</span></span>
       </a>
     </div>
@@ -38,20 +39,63 @@
       <span class="hero-word" style="animation-delay:120ms">የመንጃ</span>
       <span class="hero-word" style="animation-delay:200ms">ፍቃድ</span>
       <span class="hero-word" style="animation-delay:280ms">ፈተና</span>
-      <span class="hero-word gold" style="animation-delay:360ms">በቋንቋዎ</span>
+      <span class="hero-word accent" style="animation-delay:360ms">በቋንቋዎ</span>
     </span><br/>
     <span class="hero-word" style="animation-delay:460ms; font-size:0.45em; font-weight:700;">Your UK theory test,</span>
-    <span class="hero-word gold" style="animation-delay:540ms; font-size:0.45em; font-weight:700;">in your language.</span>
+    <span class="hero-word accent" style="animation-delay:540ms; font-size:0.45em; font-weight:700;">in your language.</span>
   </h1>
   <p class="hero-sub-am amharic">በአማርኛ ወይም ትግርኛ የተተረጎሙ የቲዎሪ ፈተና ጥያቄዎችን ይለማመዱ፣ እንግሊዝኛውም ከስር ይታያል።</p>
   <p class="hero-sub-en">Practice real theory test questions with Amharic or Tigrinya on top, English right below — built so you never have to guess what a question is actually asking.</p>
   <div class="hero-actions">
-    <a href="choices.html" class="btn-solid internal-nav">
-      <span class="bi-label"><span class="am amharic">ይጀምሩ</span><span class="en">Get Started</span></span>
+    <a href="#language" class="btn-solid" onclick="document.getElementById('language').scrollIntoView({behavior:'smooth'}); return false;">
+      <span class="bi-label"><span class="am amharic">ቋንቋ ይምረጡ</span><span class="en">Choose Your Language</span></span>
     </a>
   </div>
-  <div class="scroll-cue"><span>Scroll</span><div class="scroll-line"></div></div>
 </header>
+
+<style>
+  .lang-section { padding: var(--sp-8) var(--sp-4) var(--sp-9); }
+  .lang-section-label { text-align: center; margin-bottom: var(--sp-6); }
+  .lang-section-am { font-size: clamp(22px, 3vw, 30px); font-weight: 800; margin-bottom: 4px; letter-spacing: -0.01em; }
+  .lang-section-en { font-size: 15px; color: var(--muted); font-weight: 600; }
+  .lang-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--sp-3); max-width: 640px; margin: 0 auto; }
+  .lang-card {
+    background: #fff; border: 3px solid var(--outline); border-radius: var(--r-xl);
+    padding: var(--sp-5) var(--sp-4); text-align: center; cursor: pointer;
+    box-shadow: 0 6px 0 var(--outline);
+    transition: transform var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+    display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
+  }
+  .lang-card:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--outline); }
+  .lang-card:active { transform: translateY(6px); box-shadow: 0 0 0 var(--outline); }
+  .lang-card.am-card { border-top: 8px solid var(--green); }
+  .lang-card.ti-card { border-top: 8px solid var(--theory); }
+  .lang-card.en-card { border-top: 8px solid var(--mock); }
+  .lang-card-main { font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
+  .lang-card-sub { font-size: 13px; color: var(--muted); font-weight: 700; }
+  @media (max-width: 480px) { .lang-cards { grid-template-columns: 1fr; } }
+</style>
+
+<section class="lang-section" id="language">
+  <div class="lang-section-label reveal">
+    <div class="lang-section-am amharic">ቋንቋዎን ይምረጡ</div>
+    <div class="lang-section-en">Choose your language to get started</div>
+  </div>
+  <div class="lang-cards reveal">
+    <button class="lang-card am-card" id="langAmBtn">
+      <div class="lang-card-main amharic">አማርኛ</div>
+      <div class="lang-card-sub">Amharic</div>
+    </button>
+    <button class="lang-card ti-card" id="langTiBtn">
+      <div class="lang-card-main amharic">ትግርኛ</div>
+      <div class="lang-card-sub">Tigrinya</div>
+    </button>
+    <button class="lang-card en-card" id="langEnBtn">
+      <div class="lang-card-main">English</div>
+      <div class="lang-card-sub">English only</div>
+    </button>
+  </div>
+</section>
 
 <section class="why-section">
   <div class="why-inner reveal">
@@ -76,28 +120,33 @@ function updateNav() { navInner.classList.toggle('scrolled', window.scrollY > 12
 window.addEventListener('scroll', updateNav, { passive: true });
 updateNav();
 
-if (!prefersReducedMotion) {
-  const parallaxEls = Array.from(document.querySelectorAll('[data-parallax]'));
-  let ticking = false;
-  function updateParallax() {
-    const y = window.scrollY;
-    parallaxEls.forEach((el) => { el.style.transform = `translateY(${y * parseFloat(el.dataset.parallax)}px)`; });
-    ticking = false;
-  }
-  window.addEventListener('scroll', () => {
-    if (!ticking) { requestAnimationFrame(updateParallax); ticking = true; }
-  }, { passive: true });
-}
-
 const pageFade = document.getElementById('pageFade');
 window.addEventListener('load', () => pageFade.classList.add('loaded'));
+setTimeout(() => pageFade.classList.add('loaded'), 600);
+
+function goTo(href) {
+  pageFade.classList.remove('loaded');
+  pageFade.classList.add('active');
+  setTimeout(() => { window.location.href = href; }, prefersReducedMotion ? 0 : 320);
+}
+
+// Language selection — save to localStorage so every other page reads
+// the same preference without asking again. Amharic and English go to
+// the full product; Tigrinya lands on the coming-soon page for now.
+function pickLanguage(lang, href) {
+  try { localStorage.setItem('mekina_lang', lang); } catch(e) {}
+  goTo(href);
+}
+document.getElementById('langAmBtn').addEventListener('click', () => pickLanguage('am', 'dashboard.html'));
+document.getElementById('langTiBtn').addEventListener('click', () => pickLanguage('ti', 'dashboard.html'));
+document.getElementById('langEnBtn').addEventListener('click', () => pickLanguage('en', 'dashboard.html'));
+
 document.querySelectorAll('.internal-nav').forEach((link) => {
   link.addEventListener('click', (e) => {
     const href = link.getAttribute('href');
+    if (!href || href.startsWith('#')) return;
     e.preventDefault();
-    pageFade.classList.remove('loaded');
-    pageFade.classList.add('active');
-    setTimeout(() => { window.location.href = href; }, prefersReducedMotion ? 0 : 320);
+    goTo(href);
   });
 });
 </script>

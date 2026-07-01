@@ -7,21 +7,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
-<body>
+<body style="margin:0; min-height:100vh;">
 
-<div class="page-fade" id="pageFade"></div>
+<div class="page-fade" id="pageFade" style="opacity:0;"></div>
 
-<div class="ambient" aria-hidden="true">
-  <div class="blob blob-a"></div>
-  <div class="blob blob-b"></div>
-</div>
-
-<div class="splash-stage">
-  <div class="splash-title-block">
-    <div class="splash-letters" id="splashEn"></div>
-    <div class="splash-am-letters" id="splashAm"></div>
+<div class="splash-stage" style="background:#58CC02; min-height:100vh; display:flex; align-items:center; justify-content:center;">
+  <div class="splash-title-block" style="text-align:center;">
+    <div class="splash-letters" id="splashEn" style="display:flex; justify-content:center;"></div>
+    <div class="splash-am-letters" id="splashAm" style="display:flex; justify-content:center; margin-top:8px;"></div>
     <div class="splash-dot"></div>
   </div>
 </div>
@@ -36,6 +31,9 @@ function buildLetterReveal(containerId, text, baseDelay, stepMs) {
   [...text].forEach((ch, i) => {
     const span = document.createElement('span');
     span.textContent = ch === ' ' ? '\u00A0' : ch;
+    span.style.color = containerId === 'splashEn' ? '#FFFFFF' : '#D7FFB8';
+    span.style.fontSize = containerId === 'splashEn' ? '56px' : '32px';
+    span.style.fontWeight = '800';
     span.style.animationDelay = (prefersReducedMotion ? 0 : baseDelay + i * stepMs) + 'ms';
     el.appendChild(span);
   });
@@ -43,8 +41,17 @@ function buildLetterReveal(containerId, text, baseDelay, stepMs) {
 buildLetterReveal('splashEn', 'Mekina', 80, 85);
 buildLetterReveal('splashAm', 'መኪና', 700, 85);
 
+// Safety net: if the CSS keyframe animation fails to load or run for any
+// reason, force every letter visible after 2 seconds rather than leaving
+// the splash permanently blank.
+setTimeout(() => {
+  document.querySelectorAll('.splash-letters span, .splash-am-letters span').forEach((span) => {
+    span.style.opacity = '1';
+    span.style.transform = 'none';
+  });
+}, 2000);
+
 const pageFade = document.getElementById('pageFade');
-window.addEventListener('load', () => pageFade.classList.add('loaded'));
 setTimeout(() => {
   pageFade.classList.add('active');
   setTimeout(() => { window.location.href = 'home.html'; }, prefersReducedMotion ? 0 : 360);

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — Mekina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=2">
+<script src="lang.js"></script>
+<style>
+  .dash-stage { max-width: 640px; margin: 0 auto; padding: 32px var(--sp-4) var(--sp-7); }
+  .dash-greeting { margin-bottom: var(--sp-5); opacity: 0; transform: translateY(14px); animation: fadeUp 450ms var(--ease) forwards; }
+  .dash-greeting-am { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 2px; }
+  .dash-greeting-en { font-size: 14px; color: var(--muted); font-weight: 600; }
+
+  .dash-grid { display: flex; flex-direction: column; gap: var(--sp-3); margin-bottom: var(--sp-6); }
+  .dash-card {
+    display: flex; align-items: center; width: 100%; background: #fff; border: 2.5px solid var(--outline);
+    border-radius: var(--r-lg); padding: 17px; cursor: pointer; text-align: left; position: relative; overflow: hidden;
+    opacity: 0; transform: translateY(14px); animation: fadeUp 450ms var(--ease) forwards;
+    box-shadow: 0 5px 0 var(--outline);
+    transition: transform var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+  }
+  .dash-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: var(--card-accent); }
+  .dash-card:hover { transform: translateY(2px); box-shadow: 0 3px 0 var(--outline); }
+  .dash-card:active { transform: translateY(5px); box-shadow: 0 0 0 var(--outline); }
+  .dash-icon { width: 54px; height: 54px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; margin-right: var(--sp-3); flex-shrink: 0; border: 2.5px solid var(--outline); }
+  .dash-icon .icon { width: 26px; height: 26px; }
+  .dash-text { flex: 1; }
+  .dash-am { font-size: 18px; font-weight: 800; margin-bottom: 1px; }
+  .dash-en { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .dash-chevron { color: var(--ink); }
+
+  .dash-heat-card { background: #fff; border: 2.5px solid var(--outline); border-radius: var(--r-lg); padding: 18px; opacity: 0; transform: translateY(14px); animation: fadeUp 450ms var(--ease) forwards; }
+  .dash-heat-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .dash-heat-title-am { font-size: 15px; font-weight: 800; }
+  .dash-heat-title-en { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .dash-heatmap { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin-bottom: 12px; }
+  .dash-heat-cell { aspect-ratio: 1; border-radius: 4px; border: 1.5px solid var(--outline); }
+  .dash-heat-legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .dash-heat-legend .dash-heat-cell { width: 12px; height: 12px; aspect-ratio: unset; }
+  .dash-streak { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 2px solid var(--border); }
+  .dash-streak-icon { width: 34px; height: 34px; border-radius: var(--r-sm); background: var(--mock-tint); border: 2px solid var(--outline); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .dash-streak-icon .icon { width: 17px; height: 17px; color: var(--mock-deep); }
+  .dash-streak-am { font-size: 14px; font-weight: 800; }
+  .dash-streak-en { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div id="a11yLive" class="sr-only" aria-live="polite" role="status"></div>
+<div class="page-fade" id="pageFade"></div>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="ic-book-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5c-1.6-1.3-4-2-7.5-2v13c3.5 0 5.9.7 7.5 2 1.6-1.3 4-2 7.5-2v-13c-3.5 0-5.9.7-7.5 2z"/><path d="M12 6.5v13"/></symbol>
+  <symbol id="ic-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></symbol>
+  <symbol id="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+  <symbol id="ic-road" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 5 21M15 3l4 18M12 7v2.5M12 13v2.5M12 19v1"/></symbol>
+  <symbol id="ic-sign" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 21 19H3z"/><path d="M12 10.5v3.4"/><circle cx="12" cy="16.7" r="0.9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="ic-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="ic-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4-4 5-4 9a4 4 0 0 0 8 0c0-1.5-1-2.5-1-2.5s2 1 2 4.5a5 5 0 0 1-10 0c0-5 5-6 5-11z"/></symbol>
+</svg>
+
+<nav class="simple-nav">
+  <a class="back-link internal-nav" href="home.html">
+    <svg class="icon" style="width:14px;height:14px;" aria-hidden="true"><use href="#ic-arrow-left"/></svg>
+    <span class="bi-label"><span class="am amharic" data-am="ወደ ቤት" data-ti="ናብ ገዛ" data-en="Home">ወደ ቤት</span><span class="en">Home</span></span>
+  </a>
+  <div class="wordmark small"><span class="en">Mekina</span><span class="am amharic">መኪና</span></div>
+</nav>
+
+<main class="dash-stage">
+  <div class="dash-greeting">
+    <div class="dash-greeting-am amharic" data-am="እንኳን ደህና መጡ" data-ti="ሰላም ምጽኣትካ" data-en="Welcome back">እንኳን ደህና መጡ</div>
+    <div class="dash-greeting-en" id="dashGreetingEn">Welcome back</div>
+  </div>
+
+  <div class="dash-grid" id="dashGrid"></div>
+
+  <div class="dash-heat-card">
+    <div class="dash-heat-header">
+      <span class="dash-heat-title-am amharic" data-am="የልምምድ እንቅስቃሴ" data-ti="ንጥፈት ልምምድ" data-en="Practice activity">የልምምድ እንቅስቃሴ</span>
+      <span class="dash-heat-title-en" id="dashHeatEn">Last 10 weeks</span>
+    </div>
+    <div class="dash-heatmap" id="dashHeatmap"></div>
+    <div class="dash-heat-legend">
+      <span>Less</span>
+      <div class="dash-heat-cell" style="background:#fff;"></div>
+      <div class="dash-heat-cell" style="background:#D7FFB8;"></div>
+      <div class="dash-heat-cell" style="background:#97D936;"></div>
+      <div class="dash-heat-cell" style="background:#58CC02;"></div>
+      <div class="dash-heat-cell" style="background:#2E8500;"></div>
+      <span>More</span>
+    </div>
+    <div class="dash-streak">
+      <div class="dash-streak-icon"><svg class="icon" aria-hidden="true"><use href="#ic-flame"/></svg></div>
+      <div>
+        <div class="dash-streak-am amharic" data-am="5 ቀን ተከታታይ — ይቀጥሉ!" data-ti="5 መዓልቲ ተኸታተሊ — ቀጽሉ!" data-en="5-day streak — keep it going">5 ቀን ተከታታይ — ይቀጥሉ!</div>
+        <div class="dash-streak-en" id="dashStreakEn">5-day streak — keep it going</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+'use strict';
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const pageFade = document.getElementById('pageFade');
+window.addEventListener('load', () => pageFade.classList.add('loaded'));
+function goTo(href) {
+  pageFade.classList.remove('loaded');
+  pageFade.classList.add('active');
+  setTimeout(() => { window.location.href = href; }, prefersReducedMotion ? 0 : 320);
+}
+document.querySelectorAll('.internal-nav').forEach((link) => {
+  link.addEventListener('click', (e) => { e.preventDefault(); goTo(link.getAttribute('href')); });
+});
+
+const sections = [
+  { id: 'theory',  icon: 'ic-book-2', am: 'ቲዎሪ',            ti: 'ቲዮሪ',           en: 'Theory',            subAm: 'ልምምድ፣ ፍለጋ፣ ምልክት',        subTi: 'ልምምድ፣ ምድላይ',        subEn: 'Practice, search, flagged', color: 'theory',  href: 'practice.html' },
+  { id: 'mock',    icon: 'ic-clock',  am: 'የሙከራ ፈተና',        ti: 'ፈተና ሙከራ',       en: 'Mock test',         subAm: '50 ጥያቄዎች፣ ጊዜ ያለው',       subTi: '50 ሕቶታት',           subEn: '50 questions, timed',       color: 'mock',    href: '#' },
+  { id: 'hazard',  icon: 'ic-eye',    am: 'የአደጋ ግንዛቤ',        ti: 'ፍልጠት ሓደጋ',      en: 'Hazard perception', subAm: 'ለማንበብ',                    subTi: 'ንምንባብ',              subEn: 'Read-through',              color: 'hazard',  href: '#' },
+  { id: 'highway', icon: 'ic-road',   am: 'የመንገድ ህግ',         ti: 'ሕጊ መንገዲ',       en: 'Highway code',      subAm: 'ለማንበብ',                    subTi: 'ንምንባብ',              subEn: 'Read-through',              color: 'highway', href: '#' },
+  { id: 'signs',   icon: 'ic-sign',   am: 'የመንገድ ምልክቶች',     ti: 'ምልክታት መንገዲ',    en: 'Road signs',        subAm: 'ለማንበብ',                    subTi: 'ንምንባብ',              subEn: 'Read-through',              color: 'signs',   href: '#' },
+];
+
+const lang = getLang();
+const grid = document.getElementById('dashGrid');
+sections.forEach((s, i) => {
+  const card = document.createElement('button');
+  card.className = 'dash-card';
+  card.style.animationDelay = (i * 80) + 'ms';
+  card.style.setProperty('--card-accent', `var(--${s.color})`);
+
+  const mainNative = lang === 'ti' ? s.ti : s.am;
+  const subNative  = lang === 'ti' ? s.subTi : s.subAm;
+
+  card.innerHTML = `
+    <div class="dash-icon" style="background:var(--${s.color}-tint); border-color:var(--${s.color}-deep);">
+      <svg class="icon" style="color:var(--${s.color}-deep);" aria-hidden="true"><use href="#${s.icon}"/></svg>
+    </div>
+    <div class="dash-text">
+      ${lang === 'en'
+        ? `<div class="dash-am" style="font-size:18px;font-weight:800;">${s.en}</div>
+           <div class="dash-en">${s.subEn}</div>`
+        : `<div class="dash-am amharic" style="font-size:17px;font-weight:800;">${mainNative} <span style="font-size:13px;font-weight:600;color:var(--muted);font-family:inherit;">${s.en}</span></div>
+           <div class="dash-en"><span class="amharic">${subNative}</span> · ${s.subEn}</div>`
+      }
+    </div>
+    <svg class="icon dash-chevron" style="width:18px;height:18px;" aria-hidden="true"><use href="#ic-chevron-right"/></svg>`;
+  card.addEventListener('click', () => { if (s.href !== '#') goTo(s.href); });
+  grid.appendChild(card);
+});
+
+// Sample heatmap — 70 days (10 weeks), random activity levels with a
+// realistic-looking recent streak. Replace with real per-day attempt
+// counts once the backend exists.
+const heatmap = document.getElementById('dashHeatmap');
+const shades = ['#ffffff', '#D7FFB8', '#97D936', '#58CC02', '#2E8500'];
+const days = 70;
+const sampleLevels = [];
+for (let i = 0; i < days; i++) {
+  if (i >= days - 5) { sampleLevels.push(Math.random() < 0.5 ? 3 : 4); }
+  else { sampleLevels.push(Math.random() < 0.4 ? 0 : Math.floor(Math.random() * 4) + 1); }
+}
+sampleLevels.forEach((level) => {
+  const cell = document.createElement('div');
+  cell.className = 'dash-heat-cell';
+  cell.style.background = shades[level];
+  heatmap.appendChild(cell);
+});
+</script>
+
+</body>
+</html>
